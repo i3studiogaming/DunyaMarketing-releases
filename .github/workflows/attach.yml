@@ -1,0 +1,27 @@
+name: Attach the installer to a release
+# The owner publishes a release here (tag v<version>). This then attaches the installer and its two small update files,
+# which were pushed beforehand to the branch "incoming", after checking the installer is exactly the file update.txt describes.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: incoming }
+      - name: Check the files and attach them
+        env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.event.release.tag_name }}' }
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          [[ "$version" =~ ^[1-9][0-9]{0,2}\.[0-9]{1,4}\.[0-9]{1,4}$ ]] || { echo "Not a version tag: $TAG"; exit 1; }
+          file="DunyaMarketing-Setup-$version.exe"
+          test -f "$file" && test -f update.txt && test -f update.sig
+          grep -qx "version=$version" update.txt && grep -qx "file=$file" update.txt
+          grep -qx "size=$(stat -c %s "$file")" update.txt
+          grep -qx "sha256=$(sha256sum "$file" | cut -d' ' -f1)" update.txt
+          gh release upload "$TAG" "$file" update.txt update.sig --repo "$GITHUB_REPOSITORY" --clobber
