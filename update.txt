@@ -1,5 +1,5 @@
 DUNYAMARKETING-UPDATE-V1
-version=1.0.1
-file=DunyaMarketing-Setup-1.0.1.exe
-size=74621937
-sha256=ac5728997517d7d2acddbe0dca394f0bda75a9f6610d6a32eb80a3b3bc48d036
+version=1.0.2
+file=DunyaMarketing-Setup-1.0.2.exe
+size=75144180
+sha256=ec966b1eff9d6732bde3926213b60c7bddefb7460ee41e0c4f2f6cfbc1afbaa9
